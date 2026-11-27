@@ -1,5 +1,7 @@
 # MateBook E Go の Arch Linux ARM インストール記録
 
+[インストール後の機器確認とパッチ](hardware.ja.md)
+
 検証機は Snapdragon 8cx Gen 3 搭載の GK-W7X（`huawei,gaokun3`、BIOS 2.18）です。端末でコマンドを実行し、設定ファイルを編集できることを前提とします。Windows の回復メディアとデータのバックアップを準備し、BitLocker を利用している場合は回復キーを別途保管してください。
 
 ## インストール環境の選択

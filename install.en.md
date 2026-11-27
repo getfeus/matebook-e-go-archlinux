@@ -1,5 +1,7 @@
 # Arch Linux ARM installation notes for the MateBook E Go
 
+[Post-install hardware checks and patches](hardware.en.md)
+
 Test unit: Snapdragon 8cx Gen 3 GK-W7X (`huawei,gaokun3`, BIOS 2.18). You should be comfortable running commands and editing files. Prepare Windows recovery media and a data backup first. If BitLocker is enabled, keep its recovery key separately.
 
 ## Choose an installation environment
