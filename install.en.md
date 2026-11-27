@@ -23,3 +23,33 @@ lsblk -o NAME,MODEL,SIZE,FSTYPE,PARTUUID,MOUNTPOINTS
 ## First boot and recovery
 
 In installed Linux, use `findmnt -no SOURCE,FSTYPE,OPTIONS /` to verify the new ext4 root is mounted read/write and `uname -r` to check the running kernel. Boot Windows once to verify the recovery route. Before changing the permanent menu, identify the EFI loader that actually ran and its ESP, and back up the existing files and entries. Firmware labels sometimes differed from the loader in use.
+## When USB installation media is unreliable
+
+Enumeration alone does not establish that a USB root filesystem is stable. On this unit, USB-root testing produced I/O errors and an aborted ext4 journal. We instead started a RAM installer from the internal SSD's EFI system partition (ESP). The installer also carried its target rootfs in RAM, so installation required neither USB storage nor Wi-Fi. WSL was used to prepare the image. The GPT changes were made from the MateBook's RAM console.
+
+- Record the internal NVMe model and capacity, existing partition start positions, sizes and GUIDs, and the unallocated extent. Recheck them in the installer before writing and confirm the existing partitions are unmounted.
+- When generating the target initramfs in WSL, we omitted host-specific `autodetect`, selected the target kernel release explicitly, and checked for `nvme` and `nvme-core` using `lsinitcpio <image path>`.
+- Our installer separated read-only preflight from installation. Afterward we compared the original GPT boundaries and GUIDs, and Windows EFI hashes. This repository documents the procedure. The original installer encoded one disk layout and is not distributed here.
+
+## Boot and recovery checks
+
+~~~sh
+findmnt -no SOURCE,FSTYPE,OPTIONS /
+uname -r
+sudo bootctl status
+sudo efibootmgr -v
+~~~
+
+The first two commands identify the root actually in use and the running kernel. The last two let you compare the running loader and selected/default entries with firmware `BootCurrent`, `BootOrder`, and `BootNext`. If the ESP is usually unmounted, `bootctl` may not list its files. Identify the ESP by its GPT PARTUUID before inspecting it read-only.
+
+On this unit, a Linux entry sometimes disappeared from firmware after reboot while its EFI file remained. We also observed systemd-boot running under a firmware label that said Windows Boot Manager. Compare the loader-reported partition and image path with the actual ESP entries before using any `Boot####` number.
+
+Give each candidate its own kernel release and module directory. Keep its kernel, initramfs and DTB together. Select it for one boot, compare the selected entry with `uname -r`, and check the panel, touch, network and key devices before promoting it. Check boot-menu references and backup hashes before removing an old EFI payload.
+
+## Post-install hardware checks
+
+1. **NVMe and console** — Confirm the ext4 root is mounted `rw`, write a small file in your home directory, run `sync`, and read it back. We also verified Windows boot before moving on to GNOME.
+2. **Internal display and input** — Check rotation and touch coordinates together. Test the GDM greeter and the logged-in desktop separately when attaching an external monitor since each stores its own display layout.
+3. **USB-C and external video** — With the charger connected, test both orientations of the right-side HDMI adapter. Record first attach, same-orientation reattach, and detach separately. Check Type-C detection, EDID, and actual video, then verify that EDID clears on detach. We observed a first attach with no signal followed by working video on reattach in the same orientation.
+4. **Special keys** — Record input events and desktop actions separately. In our observations the Assistant and Manager keys produced distinct events without a default desktop action. The Wi-Fi and airplane-mode event paths require separate verification.
+5. **Suspend** — Check the selected mode with `cat /sys/power/mem_sleep`. Compare `cat /proc/sys/kernel/random/boot_id` and `journalctl -k -b` before and after sleep. A greeter can also appear after a fresh boot. Our local kernel resumed in the same boot with a particular cluster power state restricted during s2idle. Check that Wi-Fi reconnects after resume as well.
