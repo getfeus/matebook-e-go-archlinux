@@ -33,3 +33,11 @@ sudo journalctl -kf -o short-monotonic
 - **プロジェクト PR #9 · マージ済み** — 左側 USB0 HS PHY の PLL 電源（`vdda-pll-supply`）を L6D から L9D に変更しました。L6D では xHCI が応答を失い、L9D の比較試験では 480 Mbps で再列挙後、32 KiB の直接読み取りに成功しました。L9D でも初回接続は一度切れました。当時のメインライン DTS にはすでに L9D が指定されていたため、実際に使う DTB の出所を確認します。 [PR #9](https://github.com/right-0903/linux-gaokun/pull/9)
 - **Linux xHCI RFC** — `USB3_ONLY` への移行後にコントローラーが応答しなくなる現象を報告し、追加計測について質問しました。 [RFC](https://lore.kernel.org/r/CA+m4KrAQZeEUL68dwJnVpO_ftJSS1ed86_XgnbW1g=EN=xKRcA@mail.gmail.com/)
 - **Linux A/B/C v1 · 投稿済み、マージ未確認** — A は EC I²C の短い転送と PAN ACK の不正なビット番号を扱います。B は空の更新とエラーを区別し、コネクター別の遅延処理を行います。C は取り外し時の HPD low と DP 切り替え前の向き設定を修正します。ローカル試験では初回接続で Type-C パートナーが現れない場合が残りました。 [A](https://lore.kernel.org/r/CA+m4KrC5=QzYthdWOyeJy68OrgTCrKdYFRovD3vRC+V26NkqGw@mail.gmail.com/) · [B](https://lore.kernel.org/r/CA+m4KrA14J-3ovbau1EGjvwc1R4Maya3wzqD+n-_khotDhcRFQ@mail.gmail.com/) · [C](https://lore.kernel.org/r/CA+m4KrCtvNdz8o0abjKONb0Ys78VPk54egzCDydpvgyZs0pWuQ@mail.gmail.com/)
+
+## 表示の向きは正常だがタッチが隅に偏る場合
+
+表示設定が正しくても、Himax SPI タッチの座標範囲がずれることがあります。`venusdec2` の試験用 DTB を再ビルドした際、以前の補正が抜け、タッチが右下に偏りました。起動中の DT の X/Y サイズは `25600/16000`、`evtest` のマルチタッチ軸の最大値は `15999/25599` でした。
+
+- `grep -i -A8 himax /proc/bus/input/devices` でタッチのイベントデバイスを特定し、`sudo evtest /dev/input/eventN` で `ABS_MT_POSITION_X/Y` の範囲を確認します。イベント番号は起動ごとに変わることがあります。
+- この機体で検証した DTB は Himax SPI ノードで `touchscreen-size-x = <2560>` と `touchscreen-size-y = <1600>` を使います。軸の交換・反転設定は維持します。軸交換後の期待最大値は `1599/2559` です。
+- DTB の再ビルド後は両方の値を確認し、試験起動で画面の四隅をタッチして確認します。表示の向き自体が変わる場合は GDM とユーザーセッションの画面設定を個別に確認します。

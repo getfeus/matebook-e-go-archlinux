@@ -33,3 +33,11 @@ sudo journalctl -kf -o short-monotonic
 - **프로젝트 PR #9 · 병합** — 왼쪽 USB0 HS PHY의 PLL 전원 `vdda-pll-supply`를 L6D에서 L9D로 수정했습니다. 대조 시험에서 L6D는 xHCI가 응답을 잃었고, L9D는 한 회차에서 480 Mbps 재열거 후 32 KiB 직접 읽기를 통과했습니다. L9D에서도 첫 연결은 한 번 끊겼습니다. 메인라인 DTS에는 당시 이미 L9D가 있었습니다. 사용 중인 DTB가 어느 소스에서 빌드됐는지 먼저 확인하세요. [PR #9](https://github.com/right-0903/linux-gaokun/pull/9)
 - **Linux xHCI RFC** — `USB3_ONLY` 전환 뒤 컨트롤러가 응답을 잃는 문제의 계측 결과와 후속 조사 질문을 보냈습니다. [RFC](https://lore.kernel.org/r/CA+m4KrAQZeEUL68dwJnVpO_ftJSS1ed86_XgnbW1g=EN=xKRcA@mail.gmail.com/)
 - **Linux 커널 A/B/C v1 · 발송, 병합 미확인** — A는 짧은 EC I²C 전송과 잘못된 PAN ACK 비트 인덱스를 처리합니다. B는 빈 EC 갱신과 오류를 구분하고 커넥터별 재처리를 다룹니다. C는 물리 분리 시 HPD low 전달과 DP 전환 전 방향 적용 순서를 수정합니다. 이 변경을 반영한 로컬 시험에서도 Type‑C 파트너가 처음부터 안 잡히는 경우는 남았습니다. [A](https://lore.kernel.org/r/CA+m4KrC5=QzYthdWOyeJy68OrgTCrKdYFRovD3vRC+V26NkqGw@mail.gmail.com/) · [B](https://lore.kernel.org/r/CA+m4KrA14J-3ovbau1EGjvwc1R4Maya3wzqD+n-_khotDhcRFQ@mail.gmail.com/) · [C](https://lore.kernel.org/r/CA+m4KrCtvNdz8o0abjKONb0Ys78VPk54egzCDydpvgyZs0pWuQ@mail.gmail.com/)
+
+## 화면 방향은 정상인데 터치가 모서리로 몰릴 때
+
+Himax SPI 터치의 좌표 범위가 화면 배치와 별개로 잘못될 수 있습니다. `venusdec2` 시험 부팅에서 DTB를 다시 빌드하면서 기존 좌표 보정이 빠졌고, 터치가 오른쪽 아래로 쏠렸습니다. 실행 중 DT의 X/Y 크기는 `25600/16000`, `evtest`의 멀티터치 축 최대값은 `15999/25599`였습니다.
+
+- `grep -i -A8 himax /proc/bus/input/devices`로 실제 터치 이벤트 장치를 찾고, `sudo evtest /dev/input/eventN`에서 `ABS_MT_POSITION_X/Y` 범위를 확인합니다. 이벤트 번호는 부팅마다 달라질 수 있습니다.
+- 이 기기의 검증된 DTB는 Himax SPI 노드의 `touchscreen-size-x = <2560>`, `touchscreen-size-y = <1600>`을 사용합니다. 축 교환·반전 속성은 유지합니다. 기대 최대값은 축 교환 뒤 `1599/2559`입니다.
+- DTB를 새로 빌드할 때 두 값을 다시 확인하고, 시험 부팅에서 화면 네 모서리의 터치 위치를 검증합니다. 출력 방향 자체가 달라지는 증상은 그때 GDM과 사용자 세션의 화면 배치를 확인합니다.

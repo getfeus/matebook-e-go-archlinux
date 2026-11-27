@@ -33,3 +33,11 @@ Record first attach and same-orientation reattach separately, then repeat with t
 - **Project PR #9 · merged** — Changed the left USB0 HS PHY PLL supply (`vdda-pll-supply`) from L6D to L9D. The L6D test lost xHCI; in one matched L9D test the disk re-enumerated at 480 Mbps and passed a 32 KiB direct read. The first connection still dropped once. Mainline DTS already used L9D at the time, so check the source of the DTB actually in use. [PR #9](https://github.com/right-0903/linux-gaokun/pull/9)
 - **Linux xHCI RFC** — Reports the controller becoming unresponsive after the `USB3_ONLY` transition and asks about further instrumentation. [RFC](https://lore.kernel.org/r/CA+m4KrAQZeEUL68dwJnVpO_ftJSS1ed86_XgnbW1g=EN=xKRcA@mail.gmail.com/)
 - **Linux A/B/C v1 · submitted, merge unverified** — A handles short EC I²C transfers and invalid PAN ACK bit indices. B distinguishes empty EC updates from errors and handles deferred per-connector updates. C forwards HPD low on physical detach and applies orientation before switching to DP. Local testing still found first attaches that produced no Type-C partner. [A](https://lore.kernel.org/r/CA+m4KrC5=QzYthdWOyeJy68OrgTCrKdYFRovD3vRC+V26NkqGw@mail.gmail.com/) · [B](https://lore.kernel.org/r/CA+m4KrA14J-3ovbau1EGjvwc1R4Maya3wzqD+n-_khotDhcRFQ@mail.gmail.com/) · [C](https://lore.kernel.org/r/CA+m4KrCtvNdz8o0abjKONb0Ys78VPk54egzCDydpvgyZs0pWuQ@mail.gmail.com/)
+
+## Correct display orientation, but touch clusters in a corner
+
+The Himax SPI coordinate range can be wrong even when the display layout is correct. Rebuilding the DTB for the `venusdec2` trial omitted an earlier correction. Touch clustered toward the lower right. The live DT had X/Y sizes of `25600/16000`, and `evtest` reported multitouch maxima of `15999/25599`.
+
+- Locate the touchscreen with `grep -i -A8 himax /proc/bus/input/devices` and inspect `ABS_MT_POSITION_X/Y` in `sudo evtest /dev/input/eventN`. Event numbers can change between boots.
+- The verified DTB for this unit uses `touchscreen-size-x = <2560>` and `touchscreen-size-y = <1600>` on the Himax SPI node. Keep the axis swap and inversion properties. The expected maxima after the swap are `1599/2559`.
+- Recheck both values with each DTB rebuild and test all four corners in a trial boot. If the display orientation itself changes, inspect the GDM and user-session layouts separately.
