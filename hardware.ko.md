@@ -41,3 +41,5 @@ Himax SPI 터치의 좌표 범위가 화면 배치와 별개로 잘못될 수 �
 - `grep -i -A8 himax /proc/bus/input/devices`로 실제 터치 이벤트 장치를 찾고, `sudo evtest /dev/input/eventN`에서 `ABS_MT_POSITION_X/Y` 범위를 확인합니다. 이벤트 번호는 부팅마다 달라질 수 있습니다.
 - 이 기기의 검증된 DTB는 Himax SPI 노드의 `touchscreen-size-x = <2560>`, `touchscreen-size-y = <1600>`을 사용합니다. 축 교환·반전 속성은 유지합니다. 기대 최대값은 축 교환 뒤 `1599/2559`입니다.
 - DTB를 새로 빌드할 때 두 값을 다시 확인하고, 시험 부팅에서 화면 네 모서리의 터치 위치를 검증합니다. 출력 방향 자체가 달라지는 증상은 그때 GDM과 사용자 세션의 화면 배치를 확인합니다.
+
+이 범위는 저희 Arch 시험 커널과 Ubuntu 기반 easy-for-gaokun에서 사용한 Himax SPI 드라이버 기준입니다. 원본 linux-gaokun의 DKMS 드라이버는 자체 좌표 범위 `25600 × 16000`을 사용합니다. 실행 중 드라이버의 모듈은 `readlink -f /sys/bus/spi/devices/spi0.0/driver/module`로 확인할 수 있습니다(모듈로 빌드한 경우). 두 조합의 차이를 확인해 DTS 단독 수정 PR을 닫았습니다. [Original driver change](https://github.com/right-0903/linux-gaokun/commit/de126d3a886d9a790dc18c0f54d690b3a4607137) · [PR #10](https://github.com/right-0903/linux-gaokun/pull/10)

@@ -41,3 +41,5 @@ sudo journalctl -kf -o short-monotonic
 - `grep -i -A8 himax /proc/bus/input/devices` でタッチのイベントデバイスを特定し、`sudo evtest /dev/input/eventN` で `ABS_MT_POSITION_X/Y` の範囲を確認します。イベント番号は起動ごとに変わることがあります。
 - この機体で検証した DTB は Himax SPI ノードで `touchscreen-size-x = <2560>` と `touchscreen-size-y = <1600>` を使います。軸の交換・反転設定は維持します。軸交換後の期待最大値は `1599/2559` です。
 - DTB の再ビルド後は両方の値を確認し、試験起動で画面の四隅をタッチして確認します。表示の向き自体が変わる場合は GDM とユーザーセッションの画面設定を個別に確認します。
+
+この範囲は、Arch の試験カーネルと Ubuntu ベースの easy-for-gaokun が使用した Himax SPI ドライバー向けです。元の linux-gaokun の DKMS ドライバーでは `25600 × 16000` の座標範囲を使います。モジュール構成なら `readlink -f /sys/bus/spi/devices/spi0.0/driver/module` でバインドされたモジュールを確認できます。ドライバーごとの差を確認したため、DTS のみを変更する PR は閉じました。 [Original driver change](https://github.com/right-0903/linux-gaokun/commit/de126d3a886d9a790dc18c0f54d690b3a4607137) · [PR #10](https://github.com/right-0903/linux-gaokun/pull/10)
