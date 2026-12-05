@@ -1,6 +1,6 @@
 # 수정 내역과 업스트림 제출 추적
 
-기본 커널 점검일은 2026-11-30이며, Qualcomm BCM 패치와 Gaokun PR #9의 병합 상태는 2026-12-05에 다시 확인했습니다. 이 문서는 Huawei MateBook E Go GK-W7X에서 사용 중인 Arch Linux 커널의 변경과 관련 제출물을 추적합니다. 커널 업데이트 전에는 각 항목을 새 소스·설정·DTB와 대조해야 합니다.
+기본 커널 점검일은 2026-11-30이며, RPMh v2의 제출 상태와 Qualcomm BCM 패치 및 Gaokun PR #9의 병합 상태는 2026-12-05에 다시 확인했습니다. 이 문서는 Huawei MateBook E Go GK-W7X에서 사용 중인 Arch Linux 커널의 변경과 관련 제출물을 추적합니다. 커널 업데이트 전에는 각 항목을 새 소스·설정·DTB와 대조해야 합니다.
 
 현재 기본 항목은 `venusrail1`, 실행 버전은 `7.3.4-gaokun3-touchtest1-venusrail1`입니다. 이전 `venuspsci3`는 복구 항목입니다. `venusrail1`은 7.3.4 기준 커널을 다시 빌드하고 오른쪽 USB2 전원 참조를 바꾼 구성입니다. 화면과 터치는 실기 확인했습니다. 각 항목의 커널 본류 병합 여부는 아래 링크에서 재확인해야 합니다.
 
@@ -19,7 +19,7 @@
 | DP 분리와 방향 | 기본 UCSI 소스에 물리적 분리 시 HPD 처리와 DP 전환 전 방향 적용 경로가 있습니다. 실기에서 연결 감지가 실패한 회차도 남아 있습니다. | [C v1](https://lore.kernel.org/r/CA+m4KrCtvNdz8o0abjKONb0Ys78VPk54egzCDydpvgyZs0pWuQ@mail.gmail.com/) |
 | 로컬 PAN 복구 | 기본 EC/UCSI 소스에 왼쪽 최초 ACK 관련 경로가 있습니다. 제출 시리즈의 상태와 독립적으로 유지·검증합니다. | [장치 점검 기록](hardware.ko.md) |
 | PAN ACK 범위 | 로컬 소스는 `BITS_PER_BYTE` 기준의 v1 방식입니다. 제출한 v2는 실제 포트 개수 2로 범위를 좁혔습니다. 업데이트 시 양자의 차이를 검토해야 합니다. | [A v2 2/2](https://lkml.iu.edu/hypermail/linux/kernel/2611.3/13130.html) |
-| RPMh flush 오류 반환 | 현재 기준 소스의 `flush_batch()`는 내부 반복문에서 `break`하는 형태입니다. 제출한 즉시 오류 반환 패치가 현재 기본 소스에 적용된 것으로 표시하지 않습니다. | [제출 메일](https://lkml.iu.edu/hypermail/linux/kernel/2611.3/10726.html) |
+| RPMh flush 오류 반환 | 11월 30일에 점검한 기본 소스에서는 한 배치의 쓰기가 실패해도 뒤 배치의 성공이 앞선 오류를 덮을 수 있습니다. | [v2 제출 상태](#커널-메일-제출과-병합-확인-대상) |
 | Qualcomm 인터커넥트 오류 반환 | 현재 기준 소스의 `qcom_icc_set()`은 BCM commit 결과를 반환하지 않습니다. 제출한 오류 전달 패치는 현재 기본 소스에 적용된 것으로 표시하지 않습니다. | [제출 메일](https://lkml.iu.edu/2611.3/10735.html) |
 
 ## 커널 메일 제출과 병합 확인 대상
@@ -31,7 +31,7 @@
 | A v2, 0/2 | [커버](https://lkml.indiana.edu/hypermail/linux/kernel/2611.3/13128.html) · [1/2 짧은 I²C 전송](https://lkml.iu.edu/2611.3/13129.html) · [2/2 PAN ACK 인덱스](https://lkml.iu.edu/hypermail/linux/kernel/2611.3/13130.html) | Huawei EC의 전송 결과와 포트 ACK 검증. v2는 v1의 후속 버전입니다. |
 | B v1, 0/2 | [커버](https://lore.kernel.org/r/CA+m4KrA14J-3ovbau1EGjvwc1R4Maya3wzqD+n-_khotDhcRFQ@mail.gmail.com/) · [1/2](https://lore.kernel.org/r/CA+m4KrCZLr77+p4afs28pKy11GOVTbLmKyqHmPOpD38Lvodsmw@mail.gmail.com/) · [2/2](https://lore.kernel.org/r/CA+m4KrBqx-_TmWWcoGrYVpGwspxkxWXZ8eOmrT4kfHZECN117A@mail.gmail.com/) | UCSI의 빈 갱신과 EC 오류 구분, 커넥터별 지연 처리 |
 | C v1, 0/2 | [커버](https://lore.kernel.org/r/CA+m4KrCtvNdz8o0abjKONb0Ys78VPk54egzCDydpvgyZs0pWuQ@mail.gmail.com/) · [1/2 HPD low](https://lore.kernel.org/r/CA+m4KrA8u1reEQ8w0i8OXytM5SMhfu8sj_zSVJc5j8NpGv92vA@mail.gmail.com/) · [2/2 방향 순서](https://lore.kernel.org/r/CA+m4KrDGFVFYJcCA0HYQJN2cg76Wk63C-0pr+Q-3KsfWoKBd1A@mail.gmail.com/) | DP 물리 분리와 방향 적용 순서 |
-| Qualcomm RPMh | [flush_batch 첫 오류 반환](https://lkml.iu.edu/hypermail/linux/kernel/2611.3/10726.html) | 후속 성공으로 이전 오류가 가려지는 문제 |
+| Qualcomm RPMh v2 · 배치 쓰기 오류 | [v2 스레드](https://lore.kernel.org/r/20261205-rpmh-flush-batch-v2-7d613ac2dff0@gmail.com/) · [v1 제출](https://lkml.iu.edu/hypermail/linux/kernel/2611.3/10726.html) · [Konrad의 v1 리뷰](https://lkml.rescloud.iu.edu/2611.3/16243.html) | **2026-12-05 v2 발송, 리뷰 대기.** 뒤의 독립 배치를 계속 처리하면서 첫 쓰기 오류를 보존해 다음 호출에서 재시도합니다. [linux-arm-msm 원문](https://erol.kernel.org/linux-arm-msm/git/1/plain/m?id=9e6875024a4385f0c9bab91a1e83be515430b2e4)과 [linux-kernel 원문](https://erol.kernel.org/lkml/git/21/plain/m?id=999f236d46013302278d8d2e51c615d78fd0b965)을 Qualcomm `drivers-for-7.5` 기준에 각각 적용해 발송 전 검증본과 같은 소스 트리를 확인했습니다. |
 | Qualcomm 인터커넥트 · BCM 오류 전달 | [제출 메일](https://lkml.iu.edu/2611.3/10735.html) · [리뷰](https://lkml.iu.edu/2611.3/10750.html) · [적용 커밋 e7fd7dfa813c](https://kernel.googlesource.com/pub/scm/linux/kernel/git/djakov/icc/+/e7fd7dfa813c672d43aea2a1d0d3f4af77ac4a59) · [icc-next 병합](https://kernel.googlesource.com/pub/scm/linux/kernel/git/djakov/icc/+/0ff9e6a3d68885a7ef4b02b1c2c9d7d5f718a0aa) · [linux-next 통합 기록](https://kernel.googlesource.com/pub/scm/linux/kernel/git/next/linux-next/+/refs/tags/next-20261204/Next/merge.log) | **linux-next 반영, 메인라인 병합 대기.** BCM 요청 실패를 호출자에 전달해 이전 대역폭 요청을 복원합니다. 12월 2일 유지보수자가 적용했고, 12월 3일 `icc-next`를 거쳐 12월 4일자 `next-20261204`에 포함됐습니다. |
 | PSCI v3 | [s2idle의 Gaokun3 클러스터 상태 제한](https://lkml.iu.edu/2611.3/14481.html) | 이 장치의 `0x4100c344` 상태를 시스템 절전 시 제한 |
 | USB0 xHCI RFC | [문제 보고와 질문](https://lore.kernel.org/r/CA+m4KrAQZeEUL68dwJnVpO_ftJSS1ed86_XgnbW1g=EN=xKRcA@mail.gmail.com/) | USB3_ONLY 전환 뒤 호스트 무응답. 코드 패치가 아닌 조사 메일 |
