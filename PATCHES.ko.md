@@ -1,6 +1,6 @@
 # 수정 내역과 업스트림 제출 추적
 
-기준일 2026-11-30. 이 문서는 Huawei MateBook E Go GK-W7X에서 사용 중인 Arch Linux 커널의 변경과 관련 제출물을 추적합니다. 커널 업데이트 전에는 각 항목을 새 소스·설정·DTB와 대조해야 합니다. 상태는 확인 시점의 기록입니다.
+기본 커널 점검일은 2026-11-30이며, Qualcomm BCM 패치와 Gaokun PR #9의 병합 상태는 2026-12-05에 다시 확인했습니다. 이 문서는 Huawei MateBook E Go GK-W7X에서 사용 중인 Arch Linux 커널의 변경과 관련 제출물을 추적합니다. 커널 업데이트 전에는 각 항목을 새 소스·설정·DTB와 대조해야 합니다.
 
 현재 기본 항목은 `venusrail1`, 실행 버전은 `7.3.4-gaokun3-touchtest1-venusrail1`입니다. 이전 `venuspsci3`는 복구 항목입니다. `venusrail1`은 7.3.4 기준 커널을 다시 빌드하고 오른쪽 USB2 전원 참조를 바꾼 구성입니다. 화면과 터치는 실기 확인했습니다. 각 항목의 커널 본류 병합 여부는 아래 링크에서 재확인해야 합니다.
 
@@ -9,7 +9,7 @@
 | 항목 | 현재 기준 상태와 확인 범위 | 추적 정보 |
 | --- | --- | --- |
 | 오른쪽 USB2 PHY PLL 전원 | `L4B`. 이전 `L6B`에서 우측 DP 방향 변경 뒤 USB가 응답하지 않던 조건을 `L4B`로 바꾼 계측 커널에서 확인했습니다. DP 전환 전후 USB 응답, 실제 영상, 분리 후 USB 3 읽기가 성공했습니다. 이 시험은 깨어 있는 상태의 한 회차입니다. | [Gaokun 기존 커밋 1ddd1bf](https://github.com/right-0903/linux-gaokun/commit/1ddd1bf08a20aece79b3132863ac03f5fbd24577) · [Linux 상류 최초 장치 트리](https://github.com/torvalds/linux/commit/1401ae5c28a259f684ccba7b460884b88f863596) |
-| 왼쪽 USB0 PHY PLL 전원 | `L9D`. Gaokun 프로젝트에 병합된 변경입니다. | [PR #9, 병합 c66411c](https://github.com/right-0903/linux-gaokun/pull/9) |
+| 왼쪽 USB0 PHY PLL 전원 | `L9D`. Gaokun 프로젝트 `main`에 병합 완료. | [PR #9](https://github.com/right-0903/linux-gaokun/pull/9) · [병합 커밋 c66411c](https://github.com/right-0903/linux-gaokun/commit/c66411c19082138fd83d82d2c9b63cb5eb3b6bea) |
 | 터치스크린 GSI | SPI 드라이버의 `qcom,force-gsi-mode` 지원과 DTB의 속성이 존재합니다. | [프로젝트 커밋 f6b55e5](https://github.com/right-0903/linux-gaokun/commit/f6b55e5440ddc852846af062afc07d7230d8952a) |
 | Himax 터치 좌표 | 현재 시험한 Himax 드라이버에서 2560 × 1600 좌표계를 사용합니다. 드라이버별 범위 차이에 유의해야 합니다. 화면·터치는 `venusrail1` 시험 부팅에서 확인했습니다. | [드라이버별 설명](hardware.ko.md) · [PR #10, 종료](https://github.com/right-0903/linux-gaokun/pull/10) |
 | Venus 디코더 | 로컬 기준 커널에 활성화되어 있습니다. FFmpeg의 H.264 디코딩과 브라우저 사용은 각각 따로 검증해야 합니다. | [하드웨어 안내](hardware.ko.md) |
@@ -26,19 +26,19 @@
 
 발송 및 공개 메일 존재를 확인한 기록입니다. 아래에서 병합이라고 적지 않은 항목은 유지관리자 트리와 최종 커널 병합 여부를 아직 확인하지 않았습니다. 리뷰 의견은 병합 여부와 별도로 확인합니다.
 
-| 시리즈 또는 패치 | 식별 정보 | 목적 |
+| 시리즈 또는 패치 | 추적 링크 | 목적과 반영 상태 |
 | --- | --- | --- |
 | A v2, 0/2 | [커버](https://lkml.indiana.edu/hypermail/linux/kernel/2611.3/13128.html) · [1/2 짧은 I²C 전송](https://lkml.iu.edu/2611.3/13129.html) · [2/2 PAN ACK 인덱스](https://lkml.iu.edu/hypermail/linux/kernel/2611.3/13130.html) | Huawei EC의 전송 결과와 포트 ACK 검증. v2는 v1의 후속 버전입니다. |
 | B v1, 0/2 | [커버](https://lore.kernel.org/r/CA+m4KrA14J-3ovbau1EGjvwc1R4Maya3wzqD+n-_khotDhcRFQ@mail.gmail.com/) · [1/2](https://lore.kernel.org/r/CA+m4KrCZLr77+p4afs28pKy11GOVTbLmKyqHmPOpD38Lvodsmw@mail.gmail.com/) · [2/2](https://lore.kernel.org/r/CA+m4KrBqx-_TmWWcoGrYVpGwspxkxWXZ8eOmrT4kfHZECN117A@mail.gmail.com/) | UCSI의 빈 갱신과 EC 오류 구분, 커넥터별 지연 처리 |
 | C v1, 0/2 | [커버](https://lore.kernel.org/r/CA+m4KrCtvNdz8o0abjKONb0Ys78VPk54egzCDydpvgyZs0pWuQ@mail.gmail.com/) · [1/2 HPD low](https://lore.kernel.org/r/CA+m4KrA8u1reEQ8w0i8OXytM5SMhfu8sj_zSVJc5j8NpGv92vA@mail.gmail.com/) · [2/2 방향 순서](https://lore.kernel.org/r/CA+m4KrDGFVFYJcCA0HYQJN2cg76Wk63C-0pr+Q-3KsfWoKBd1A@mail.gmail.com/) | DP 물리 분리와 방향 적용 순서 |
 | Qualcomm RPMh | [flush_batch 첫 오류 반환](https://lkml.iu.edu/hypermail/linux/kernel/2611.3/10726.html) | 후속 성공으로 이전 오류가 가려지는 문제 |
-| Qualcomm 인터커넥트 | [BCM 오류 전달](https://lkml.iu.edu/2611.3/10735.html) · [Reviewed-by 회신](https://lkml.iu.edu/2611.3/10750.html) | 실패를 호출자와 롤백 경로에 전달. Reviewed-by는 병합 완료를 뜻하지 않습니다. |
+| Qualcomm 인터커넥트 · BCM 오류 전달 | [제출 메일](https://lkml.iu.edu/2611.3/10735.html) · [리뷰](https://lkml.iu.edu/2611.3/10750.html) · [적용 커밋 e7fd7dfa813c](https://kernel.googlesource.com/pub/scm/linux/kernel/git/djakov/icc/+/e7fd7dfa813c672d43aea2a1d0d3f4af77ac4a59) · [icc-next 병합](https://kernel.googlesource.com/pub/scm/linux/kernel/git/djakov/icc/+/0ff9e6a3d68885a7ef4b02b1c2c9d7d5f718a0aa) · [linux-next 통합 기록](https://kernel.googlesource.com/pub/scm/linux/kernel/git/next/linux-next/+/refs/tags/next-20261204/Next/merge.log) | **linux-next 반영, 메인라인 병합 대기.** BCM 요청 실패를 호출자에 전달해 이전 대역폭 요청을 복원합니다. 12월 2일 유지보수자가 적용했고, 12월 3일 `icc-next`를 거쳐 12월 4일자 `next-20261204`에 포함됐습니다. |
 | PSCI v3 | [s2idle의 Gaokun3 클러스터 상태 제한](https://lkml.iu.edu/2611.3/14481.html) | 이 장치의 `0x4100c344` 상태를 시스템 절전 시 제한 |
 | USB0 xHCI RFC | [문제 보고와 질문](https://lore.kernel.org/r/CA+m4KrAQZeEUL68dwJnVpO_ftJSS1ed86_XgnbW1g=EN=xKRcA@mail.gmail.com/) | USB3_ONLY 전환 뒤 호스트 무응답. 코드 패치가 아닌 조사 메일 |
 
 ## 관련 프로젝트 제출
 
-- [Gaokun PR #9](https://github.com/right-0903/linux-gaokun/pull/9)는 왼쪽 USB0 전원 참조 변경으로 프로젝트에 병합됐습니다.
+- **Gaokun 프로젝트 병합 완료.** 2026-11-21에 `right-0903/linux-gaokun`의 `main`에 왼쪽 USB0 PHY PLL 전원 참조를 `L6D`에서 `L9D`로 바꾼 수정이 들어갔습니다. 당시 Linux 메인라인 장치 트리는 이미 `L9D`를 사용했습니다. [PR #9](https://github.com/right-0903/linux-gaokun/pull/9) · [병합 커밋 c66411c](https://github.com/right-0903/linux-gaokun/commit/c66411c19082138fd83d82d2c9b63cb5eb3b6bea)
 - [Gaokun PR #10](https://github.com/right-0903/linux-gaokun/pull/10)은 Himax 드라이버별 좌표 범위가 다르다는 사실을 확인한 뒤 병합 없이 종료했습니다.
 - [GNOME Mutter MR !5504](https://gitlab.gnome.org/GNOME/mutter/-/merge_requests/5504)는 화면 갱신 멈춤 완화 관련 제출입니다. 최신 리뷰와 CI 및 병합 상태는 해당 MR에서 확인해야 합니다.
 
