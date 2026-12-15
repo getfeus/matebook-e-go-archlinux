@@ -1,6 +1,6 @@
 # 수정 내역과 업스트림 제출 추적
 
-기본 커널은 2026-11-30에 점검했습니다. 2026-12-05에는 RPMh v2 제출과 Gaokun PR #9 병합을, 2026-12-14에는 Gaokun C 1/2 후속 v3 발송과 자동 리뷰 결과를 확인했습니다. 2026-12-15에는 Qualcomm BCM 패치의 `char-misc-next` 병합을 확인했습니다. 이 문서는 Huawei MateBook E Go GK-W7X에서 사용 중인 Arch Linux 커널의 변경과 관련 제출물을 추적합니다. 커널 업데이트 전에는 각 항목을 새 소스·설정·DTB와 대조해야 합니다.
+기본 커널은 2026-11-30에 점검했습니다. 2026-12-05에는 RPMh v2 제출과 Gaokun PR #9 병합을, 2026-12-14에는 Gaokun C 1/2 후속 v3 발송과 자동 리뷰 결과를 확인했습니다. 2026-12-15에는 Qualcomm BCM 패치의 `char-misc-next` 병합을 확인했습니다. 같은 날 Huawei EC의 짧은 I²C 전송 수정은 독립 v3로 발송했고, PAN ACK 문제는 Gaokun UCSI B v5에서 해결된 것을 확인했습니다. 이 문서는 Huawei MateBook E Go GK-W7X에서 사용 중인 Arch Linux 커널의 변경과 관련 제출물을 추적합니다. 커널 업데이트 전에는 각 항목을 새 소스·설정·DTB와 대조해야 합니다.
 
 현재 기본 항목은 `venusrail1`, 실행 버전은 `7.3.4-gaokun3-touchtest1-venusrail1`입니다. 이전 `venuspsci3`는 복구 항목입니다. `venusrail1`은 7.3.4 기준 커널을 다시 빌드하고 오른쪽 USB2 전원 참조를 바꾼 구성입니다. 화면과 터치는 실기 확인했습니다. 각 항목의 커널 본류 병합 여부는 아래 링크에서 재확인해야 합니다.
 
@@ -17,20 +17,22 @@
 | Venus 디코더 | 로컬 기준 커널에 활성화되어 있습니다. FFmpeg의 H.264 디코딩과 브라우저 사용은 각각 따로 검증해야 합니다. | [하드웨어 안내](hardware.ko.md) |
 | 클러스터 s2idle | 소스에 Gaokun3와 PSCI 상태 `0x4100c344`를 식별하는 v3 방식이 있습니다. | [PSCI v3 메일](https://lkml.iu.edu/2611.3/14481.html) |
 | RPMh 깨우기 시각 | `KTIME_MAX` 처리가 로컬 소스에 있습니다. 위 PSCI 실기 시험도 이 별도 보호를 포함했습니다. | [PSCI v3 시험 조건](https://lkml.iu.edu/2611.3/14481.html) |
-| EC 짧은 I²C 전송 | 기본 소스는 완료 메시지 수가 부족한 비음수 결과를 `-EIO`로 처리합니다. | [A v2 1/2](https://lkml.iu.edu/2611.3/13129.html) |
+| EC 짧은 I²C 전송 | 기본 소스는 I²C 메시지 두 건 중 0건 또는 1건만 완료되면 `-EIO`를 반환합니다. | [A 1/2 독립 v3](https://erol.kernel.org/platform-driver-x86/git/0/plain/m?id=2169426a353c30224c644d01ac2c3c6295957dae) |
 | DP 분리와 방향 | 기본 UCSI 소스에 물리적 분리 시 HPD 처리와 DP 전환 전 방향 적용 경로가 있습니다. 실기에서 첫 연결을 감지하지 못한 회차도 있습니다. v3의 USB 전용 전환 처리는 기본 커널에 적용하지 않았습니다. | [HPD v3 검증 범위](#hpd-v3-검증-범위) · [분리 통지 v2](https://lore.kernel.org/linux-usb/20261213085321.1636-1-getfeus@gmail.com/) · [방향 설정 v2](https://lore.kernel.org/linux-usb/20261213114850.1707-1-getfeus@gmail.com/) |
 | 로컬 PAN 복구 | 기본 EC/UCSI 소스에 왼쪽 최초 ACK 관련 경로가 있습니다. 제출 시리즈의 상태와 독립적으로 유지·검증합니다. | [장치 점검 기록](hardware.ko.md) |
-| PAN ACK 범위 | 로컬 소스는 `BITS_PER_BYTE` 기준의 v1 방식입니다. 제출한 v2는 실제 포트 개수 2로 범위를 좁혔습니다. 업데이트 시 양자의 차이를 검토해야 합니다. | [A v2 2/2](https://lkml.iu.edu/hypermail/linux/kernel/2611.3/13130.html) |
+| PAN ACK 범위 | 기본 소스는 `BITS_PER_BYTE`를 기준으로 인덱스를 검사하는 v1 방식입니다. 커널 업데이트 때는 UCSI에서 마스크를 검증하는 B v5 구현과 대조합니다. | [B v5 2/3 커밋 a054493debb6](https://kernel.googlesource.com/pub/scm/linux/kernel/git/gregkh/usb/+/a054493debb6a7e674ceafbdde44265d7f50d669) |
 | RPMh flush 오류 반환 | 11월 30일에 점검한 기본 소스에서는 한 배치의 쓰기가 실패해도 뒤 배치의 성공이 앞선 오류를 덮을 수 있습니다. | [v2 제출 상태](#커널-메일-제출과-병합-확인-대상) |
 | Qualcomm 인터커넥트 오류 반환 | 현재 기준 소스의 `qcom_icc_set()`은 BCM commit 결과를 반환하지 않습니다. 제출한 오류 전달 패치는 현재 기본 소스에 적용된 것으로 표시하지 않습니다. | [제출 메일](https://lkml.iu.edu/2611.3/10735.html) |
 
 ## 커널 메일 제출과 병합 확인 대상
 
-발송, 자동 리뷰, 유지보수자 트리 적용, 메인라인 병합을 구분합니다. C 1/2와 C 2/2는 최초 시리즈의 번호입니다. 이번 v3 두 건은 모두 C 1/2의 후속이며, C 2/2 방향 설정은 독립 v2로 추적합니다.
+발송, 자동 리뷰, 유지보수자 트리 적용, 메인라인 병합을 구분합니다. A와 C의 1/2, 2/2는 각 시리즈의 최초 제출 번호입니다. C의 v3 두 건은 모두 C 1/2의 후속이며, C 2/2 방향 설정은 독립 v2로 추적합니다.
 
 | 시리즈 또는 패치 | 추적 링크 | 목적과 반영 상태 |
 | --- | --- | --- |
-| A v2, 0/2 | [커버](https://lkml.indiana.edu/hypermail/linux/kernel/2611.3/13128.html) · [1/2 짧은 I²C 전송](https://lkml.iu.edu/2611.3/13129.html) · [2/2 PAN ACK 인덱스](https://lkml.iu.edu/hypermail/linux/kernel/2611.3/13130.html) | Huawei EC의 전송 결과와 포트 ACK 검증. v2는 v1의 후속 버전입니다. |
+| A 1/2 · 짧은 I²C 전송 | [독립 v3 원문 · platform-driver-x86](https://erol.kernel.org/platform-driver-x86/git/0/plain/m?id=2169426a353c30224c644d01ac2c3c6295957dae) · [linux-kernel](https://erol.kernel.org/lkml/git/21/plain/m?id=e145deb5824db4abcd018259d5033636b2c7c2fe) | **2026-12-15 독립 v3 발송 완료 · 유지보수자 리뷰 대기.** Pengyu Luo의 `Reviewed-by`를 반영했습니다. 두 목록의 원문을 각각 `git am`으로 적용해 발송 전과 동일한 소스 트리를 확인했습니다. |
+| A 2/2 · PAN ACK 인덱스 | [Ilpo에게 보낸 답장](https://erol.kernel.org/platform-driver-x86/git/0/plain/m?id=7cd22d9c57eefd15172a935ee7a1ce051771b900) · [B v5 2/3 커밋 a054493debb6](https://kernel.googlesource.com/pub/scm/linux/kernel/git/gregkh/usb/+/a054493debb6a7e674ceafbdde44265d7f50d669) | **B v5 2/3에서 해결 · 별도 제출 종료.** UCSI가 검증한 포트 마스크 또는 0을 EC에 전달해 음수 시프트를 방지합니다. 메인라인 병합은 아래 Gaokun UCSI v5 2/3에서 추적합니다. |
+| A v2, 0/2 · 이전 제출 | [커버](https://lkml.indiana.edu/hypermail/linux/kernel/2611.3/13128.html) · [1/2 짧은 I²C 전송](https://lkml.iu.edu/2611.3/13129.html) · [2/2 PAN ACK 인덱스](https://lkml.iu.edu/hypermail/linux/kernel/2611.3/13130.html) | 공개 원문에서 두 패치의 `diff --git` 경로가 줄바꿈으로 분리돼 1/2만 독립 v3로 다시 보냈습니다. |
 | Gaokun UCSI v5 1/3 | [제출 메일](https://patch.msgid.link/20261205002923.1370-2-getfeus@gmail.com) · [커밋 8613773c8155](https://kernel.googlesource.com/pub/scm/linux/kernel/git/gregkh/usb/+/8613773c8155eb61eebe69c673712090c644bc2a) | **`usb-testing` 적용 완료 · 메인라인 병합 대기.** 갱신 함수가 커넥터 번호, 빈 갱신, 읽기 오류를 구분해 반환합니다. |
 | Gaokun UCSI v5 2/3 | [제출 메일](https://patch.msgid.link/20261205002923.1370-3-getfeus@gmail.com) · [커밋 a054493debb6](https://kernel.googlesource.com/pub/scm/linux/kernel/git/gregkh/usb/+/a054493debb6a7e674ceafbdde44265d7f50d669) | **`usb-testing` 적용 완료 · 메인라인 병합 대기.** EC에 ACK를 보내기 전에 포트 범위와 갱신 대상을 검증합니다. |
 | Gaokun UCSI v5 3/3 | [제출 메일](https://patch.msgid.link/20261205002923.1370-4-getfeus@gmail.com) · [커밋 1bacb021a2ff](https://kernel.googlesource.com/pub/scm/linux/kernel/git/gregkh/usb/+/1bacb021a2ffd1a1a1a660b4251d7ec0e13ab682) | **`usb-testing` 적용 완료 · 메인라인 병합 대기.** 누락된 USB 이벤트의 지연 처리를 커넥터별로 예약하고 취소합니다. |
