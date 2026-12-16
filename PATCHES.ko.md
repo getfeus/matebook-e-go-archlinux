@@ -1,6 +1,6 @@
 # 수정 내역과 업스트림 제출 추적
 
-기본 커널은 2026-11-30에 점검했습니다. 2026-12-05에는 RPMh v2 제출과 Gaokun PR #9 병합을, 2026-12-14에는 Gaokun C 1/2 후속 v3 발송과 자동 리뷰 결과를 확인했습니다. 2026-12-15에는 Qualcomm BCM 패치의 `char-misc-next` 병합을 확인했습니다. 같은 날 Huawei EC의 짧은 I²C 전송 수정은 독립 v3로 발송했고, PAN ACK 문제는 Gaokun UCSI B v5에서 해결된 것을 확인했습니다. 이 문서는 Huawei MateBook E Go GK-W7X에서 사용 중인 Arch Linux 커널의 변경과 관련 제출물을 추적합니다. 커널 업데이트 전에는 각 항목을 새 소스·설정·DTB와 대조해야 합니다.
+기본 커널은 2026-11-30에 점검했습니다. 2026-12-05에는 RPMh v2 제출과 Gaokun PR #9 병합을, 2026-12-14에는 Gaokun C 1/2 후속 v3 발송과 자동 리뷰 결과를 확인했습니다. 2026-12-15에는 Qualcomm BCM 패치의 `char-misc-next` 병합을 확인했습니다. 같은 날 PAN ACK 문제는 Gaokun UCSI B v5에서 해결된 것을 확인했습니다. 2026-12-16에는 Ilpo Järvinen이 Huawei EC의 짧은 I²C 전송 수정(A 1/2 독립 v3)을 `review-ilpo-next`에 적용했습니다. 이 문서는 Huawei MateBook E Go GK-W7X에서 사용 중인 Arch Linux 커널의 변경과 관련 제출물을 추적합니다. 커널 업데이트 전에는 각 항목을 새 소스·설정·DTB와 대조해야 합니다.
 
 현재 기본 항목은 `venusrail1`, 실행 버전은 `7.3.4-gaokun3-touchtest1-venusrail1`입니다. 이전 `venuspsci3`는 복구 항목입니다. `venusrail1`은 7.3.4 기준 커널을 다시 빌드하고 오른쪽 USB2 전원 참조를 바꾼 구성입니다. 화면과 터치는 실기 확인했습니다. 각 항목의 커널 본류 병합 여부는 아래 링크에서 재확인해야 합니다.
 
@@ -30,7 +30,7 @@
 
 | 시리즈 또는 패치 | 추적 링크 | 목적과 반영 상태 |
 | --- | --- | --- |
-| A 1/2 · 짧은 I²C 전송 | [독립 v3 원문 · platform-driver-x86](https://erol.kernel.org/platform-driver-x86/git/0/plain/m?id=2169426a353c30224c644d01ac2c3c6295957dae) · [linux-kernel](https://erol.kernel.org/lkml/git/21/plain/m?id=e145deb5824db4abcd018259d5033636b2c7c2fe) | **2026-12-15 독립 v3 발송 완료 · 유지보수자 리뷰 대기.** Pengyu Luo의 `Reviewed-by`를 반영했습니다. 두 목록의 원문을 각각 `git am`으로 적용해 발송 전과 동일한 소스 트리를 확인했습니다. |
+| A 1/2 · 짧은 I²C 전송 | [적용 커밋 3cb1dc4f0c3e](https://kernel.googlesource.com/pub/scm/linux/kernel/git/pdx86/platform-drivers-x86/+/3cb1dc4f0c3e71e200863661b0477ebb9411ea78) · [독립 v3 원문 · platform-driver-x86](https://erol.kernel.org/platform-driver-x86/git/0/plain/m?id=2169426a353c30224c644d01ac2c3c6295957dae) · [linux-kernel](https://erol.kernel.org/lkml/git/21/plain/m?id=e145deb5824db4abcd018259d5033636b2c7c2fe) | **`review-ilpo-next` 적용 완료 · 메인라인 병합 대기.** 2026-12-15에 Pengyu Luo의 `Reviewed-by`를 반영해 독립 v3를 발송했습니다. 두 목록의 원문을 각각 `git am`으로 적용해 발송 전과 동일한 소스 트리를 확인했습니다. 12월 16일 Ilpo Järvinen이 코드 변경 없이 적용하고 `Reviewed-by`와 `Signed-off-by`를 추가했습니다. |
 | A 2/2 · PAN ACK 인덱스 | [Ilpo에게 보낸 답장](https://erol.kernel.org/platform-driver-x86/git/0/plain/m?id=7cd22d9c57eefd15172a935ee7a1ce051771b900) · [B v5 2/3 커밋 a054493debb6](https://kernel.googlesource.com/pub/scm/linux/kernel/git/gregkh/usb/+/a054493debb6a7e674ceafbdde44265d7f50d669) | **B v5 2/3에서 해결 · 별도 제출 종료.** UCSI가 검증한 포트 마스크 또는 0을 EC에 전달해 음수 시프트를 방지합니다. 메인라인 병합은 아래 Gaokun UCSI v5 2/3에서 추적합니다. |
 | A v2, 0/2 · 이전 제출 | [커버](https://lkml.indiana.edu/hypermail/linux/kernel/2611.3/13128.html) · [1/2 짧은 I²C 전송](https://lkml.iu.edu/2611.3/13129.html) · [2/2 PAN ACK 인덱스](https://lkml.iu.edu/hypermail/linux/kernel/2611.3/13130.html) | 공개 원문에서 두 패치의 `diff --git` 경로가 줄바꿈으로 분리돼 1/2만 독립 v3로 다시 보냈습니다. |
 | Gaokun UCSI v5 1/3 | [제출 메일](https://patch.msgid.link/20261205002923.1370-2-getfeus@gmail.com) · [커밋 8613773c8155](https://kernel.googlesource.com/pub/scm/linux/kernel/git/gregkh/usb/+/8613773c8155eb61eebe69c673712090c644bc2a) | **`usb-testing` 적용 완료 · 메인라인 병합 대기.** 갱신 함수가 커넥터 번호, 빈 갱신, 읽기 오류를 구분해 반환합니다. |
